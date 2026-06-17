@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>漫才におけるボケの現出パターンクイズ</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --success-color: #16a34a;
+            --error-color: #dc2626;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+            --border-color: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 {
+            color: #1e3a8a;
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #64748b;
+            font-size: 1rem;
+        }
+
+        .quiz-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .q-number {
+            display: inline-block;
+            background-color: #dbeafe;
+            color: #1e40af;
+            font-weight: bold;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-bottom: 12px;
+        }
+
+        .question {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            white-space: pre-line;
+        }
+
+        .script-box {
+            background-color: #f1f5f9;
+            border-left: 4px solid #94a3b8;
+            padding: 12px 16px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 20px;
+            font-family: monospace;
+            font-size: 0.95rem;
+            white-space: pre-line;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .option-btn {
+            background-color: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            padding: 14px 20px;
+            text-align: left;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+
+        .option-btn:hover {
+            background-color: #f8fafc;
+            border-color: #cbd5e1;
+        }
+
+        /* 正解・不正解時のスタイル指定 */
+        .option-btn.correct {
+            background-color: #dcfce7;
+            border-color: var(--success-color);
+            color: #14532d;
+        }
+
+        .option-btn.wrong {
+            background-color: #fee2e2;
+            border-color: var(--error-color);
+            color: #7f1d1d;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+        }
+
+        .hint-toggle {
+            background: none;
+            border: none;
+            color: var(--primary-color);
+            font-weight: 600;
+            cursor: pointer;
+            padding: 0;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .hint-box {
+            background-color: #fffbeb;
+            border: 1px dashed #f59e0b;
+            color: #78350f;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        .result-box {
+            margin-top: 16px;
+            padding: 16px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            display: none;
+            white-space: pre-line;
+        }
+
+        .result-box.correct-bg {
+            background-color: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #166534;
+        }
+
+        .result-box.wrong-bg {
+            background-color: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+        }
+
+        .result-title {
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-bottom: 6px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>漫才におけるボケの現出パターンクイズ</h1>
+        <p class="subtitle">論文の定義を実際の掛け合いの例題で学ぼう</p>
+    </header>
+
+    <main id="quiz-container">
+        </main>
+</div>
+
+<script>
+    // クイズデータの定義
+    const quizData = [
+        {
+            number: 1,
+            question: "次の漫才の掛け合いにおいて、松本のボケ（発話03）の現出パターンとして最も適切なものはどれですか。",
+            script: "01 松本：「最近、健康のために毎朝ランニングを始めたんですよ」\n02 浜田：「へえ、偉いやん。どこ走ってんの？」\n03 松本：「ブラジルの海岸」\n04 浜田：「遠すぎるわ！」",
+            hint: "ひとつのフリに対して、ストレートにひとつのボケを返す最もシンプルな構造です。",
+            options: [
+                { text: "単独型", isCorrect: true, rationale: "ひとつのフリ（ランニングの場所）に対して、予測を裏切るボケがひとつだけ提示されている基本形です。" },
+                { text: "列挙型", isCorrect: false, rationale: "複数のボケを並列して畳み掛けているわけではないため、このパターンには当てはまりません。" },
+                { text: "連鎖型", isCorrect: false, rationale: "このボケ自体が次のボケのフリになって連鎖していく構造は見られないため不適切です。" },
+                { text: "点在型", isCorrect: false, rationale: "同じボケが時間を置いて別の文脈で再び現れているわけではないため不適切です。" }
+            ]
+        },
+        {
+            number: 2,
+            question: "次の漫才の掛け合いにおいて、松本の一連のボケ（発話03、05、07）の現出パターンとして最も適切なものはどれですか。",
+            script: "01 松本：「理想の結婚相手の条件がいくつかありましてね」\n02 浜田：「ほう、どんな条件？」\n03 松本：「まず、足が速いこと」\n04 浜田：「陸上選手か！」\n05 松本：「次に、背中に羽が生えていること」\n06 浜田：「妖精探してんのか！」\n07 松本：「最後に、主食がガソリンであること」\n08 浜田：「ロボットやないかい！」",
+            hint: "「結婚相手の条件」というひとつのテーマの枠組みの中で、おかしな要素が次々と並べられています。",
+            options: [
+                { text: "単独型", isCorrect: false, rationale: "ひとつのフリに対して複数のボケが連続して提示されているため、単独型ではありません。" },
+                { text: "列挙型", isCorrect: true, rationale: "「結婚相手の条件」という共通の条件（フリ）の下で、異なるボケの要素（概念B）を複数提示して畳み掛けているため適切です。" },
+                { text: "連鎖型", isCorrect: false, rationale: "前のボケが次のボケを直接呼び出す「フリ」の機能を兼ねているわけではなく、あくまで並列な条件変更です。" },
+                { text: "点在型", isCorrect: false, rationale: "テキストの中で間隔をあけずに集中して連ねられているため、点在型には該当しません。" }
+            ]
+        },
+        {
+            number: 3,
+            question: "次の漫才の掛け合いにおける、松本のボケの現出パターンとして最も適切なものはどれですか。",
+            script: "01 松本：「昨日、近所に新しくできたフレンチレストランに行ったんやけど」\n02 浜田：「お、オシャレやん。何食べた？」\n03 松本：「ラーメン」\n04 浜田：「フレンチちゃうんかい！」\n05 松本：「そのラーメンのスープがな、めちゃくちゃ青いねん」\n06 浜田：「食欲そそらんわ！」\n07 松本：「しかも具材に、生きたカニが丸ごと乗ってんねん」\n08 浜田：「ハサミ危ないわ！」",
+            hint: "最初の「ラーメン」というボケから、さらにそのラーメンのディテールへとボケが発展しています。",
+            options: [
+                { text: "単独型", isCorrect: false, rationale: "ボケが1回で終わらず、次々と展開しているため単独型ではありません。" },
+                { text: "列挙型", isCorrect: false, rationale: "最初のフリに対して並列に並べているのではなく、前のボケから話が展開しています。" },
+                { text: "連鎖型", isCorrect: true, rationale: "「フレンチでラーメン（ボケ）」が次の「スープが青い（ボケ）」のフリになり、さらにそれが「具材のカニ（ボケ）」へと、先行するボケが次のフリを兼ねて数珠繋ぎになっているため適切です。" },
+                { text: "点在型", isCorrect: false, rationale: "会話の流れが途切れず、連続的な配列に必然性があるため点在型ではありません。" }
+            ]
+        },
+        {
+            number: 4,
+            question: "漫才の冒頭で「俺、実は世界的な大富豪やねん」とボケてツッコまれた演者が、中盤の『コンビニの店員の練習』という全く別の話題の最中に「じゃあ、このコンビニ丸ごと買い取ります」と再び大富豪のボケを引っ張ってきました。このボケの現出パターンは何に該当しますか。",
+            script: "", // 台本なしタイプ
+            hint: "論文の定義では「テキスト中である程度の間隔があく場合が多い」と説明されているパターンです。",
+            options: [
+                { text: "単独型", isCorrect: false, rationale: "一度発話されたボケのキャラクターや設定が、後から再び利用されているため単独型とは区別されます。" },
+                { text: "列挙型", isCorrect: false, rationale: "その場で複数のボケを畳み掛けるように並列提示しているわけではないため不適切です。" },
+                { text: "連鎖型", isCorrect: false, rationale: "直前の発話から直接的に引き出された数珠繋ぎのボケではないため不適切です。" },
+                { text: "点在型", isCorrect: true, rationale: "一度登場したボケ（またはその設定）が、テキスト内である程度の間隔（別の文脈）をあけた後、別の共通条件下で再度提示されているため適切です。" }
+            ]
+        },
+        {
+            number: 5,
+            question: "安部（2005a）の分析結果によると、ダウンタウンの漫才「誘拐」において最も多く現出していたボケのパターンはどれですか。",
+            script: "", // 台本なしタイプ
+            hint: "「ひとつのフリに対してひとつのボケ、というのが基本形であり」と言及されているパターンを探してください。",
+            options: [
+                { text: "単独型", isCorrect: true, rationale: "論文の分析結果（3.4節）にて、16箇所のボケのうち「単独現出型が12」とあり、ひとつのフリにひとつのボケを返す形式がこのコンビの基本形であると言及されています。" },
+                { text: "列挙型", isCorrect: false, rationale: "論文のデータでは、列挙型に関する具体的な記述よりも単独型の多さが強調されています。" },
+                { text: "連鎖型", isCorrect: false, rationale: "連鎖型は「3箇所」と報告されており、最も多いパターンではありません。" },
+                { text: "点在型", isCorrect: false, rationale: "点在型は「1箇所」と報告されており、最も少ないパターンです。" }
+            ]
+        }
+    ];
+
+    // クイズを画面に出力する関数
+    function renderQuiz() {
+        const container = document.getElementById('quiz-container');
+        
+        quizData.forEach((q, qIndex) => {
+            const card = document.createElement('div');
+            card.className = 'quiz-card';
+            
+            // 台本がある場合のみHTMLを生成
+            const scriptHTML = q.script ? `<div class="script-box">${q.script}</div>` : '';
+            
+            card.innerHTML = `
+                <span class="q-number">第 ${q.number} 問</span>
+                <div class="question">${q.question}</div>
+                ${scriptHTML}
+                
+                <button class="hint-toggle" onclick="toggleHint(${qIndex})">💡 ヒントを表示</button>
+                <div id="hint-${qIndex}" class="hint-box">${q.hint}</div>
+                
+                <div class="options-list" id="options-${qIndex}">
+                    ${q.options.map((opt, oIndex) => `
+                        <button class="option-btn" onclick="checkAnswer(${qIndex}, ${oIndex}, ${opt.isCorrect})">
+                            ${opt.text}
+                        </button>
+                    `).join('')}
+                </div>
+                
+                <div id="result-${qIndex}" class="result-box"></div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    // ヒントの開閉処理
+    function toggleHint(index) {
+        const hintBox = document.getElementById(`hint-${index}`);
+        const toggleBtn = hintBox.previousElementSibling;
+        if (hintBox.style.display === 'block') {
+            hintBox.style.display = 'none';
+            toggleBtn.textContent = '💡 ヒントを表示';
+        } else {
+            hintBox.style.display = 'block';
+            toggleBtn.textContent = '💡 ヒントを隠す';
+        }
+    }
+
+    // 正誤判定処理
+    function checkAnswer(qIndex, oIndex, isCorrect) {
+        const optionsContainer = document.getElementById(`options-${qIndex}`);
+        const buttons = optionsContainer.getElementsByClassName('option-btn');
+        const resultBox = document.getElementById(`result-${qIndex}`);
+        
+        // 全てのボタンを無効化
+        for (let i = 0; i < buttons.length; i++) {
+            buttons[i].disabled = true;
+            // 正解の選択肢に色をつける
+            if (quizData[qIndex].options[i].isCorrect) {
+                buttons[i].classList.add('correct');
+            }
+        }
+        
+        // クリックしたボタンが不正解だった場合、赤くする
+        if (!isCorrect) {
+            buttons[oIndex].classList.add('wrong');
+            resultBox.className = 'result-box wrong-bg';
+            resultBox.innerHTML = `
+                <div class="result-title">❌ 不正解...</div>
+                <div>${quizData[qIndex].options[oIndex].rationale}</div>
+            `;
+        } else {
+            resultBox.className = 'result-box correct-bg';
+            resultBox.innerHTML = `
+                <div class="result-title">⭕ 正解！</div>
+                <div>${quizData[qIndex].options[oIndex].rationale}</div>
+            `;
+        }
+        
+        resultBox.style.display = 'block';
+    }
+
+    // 初期化実行
+    window.onload = renderQuiz;
+</script>
+
+</body>
+</html>
